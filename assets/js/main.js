@@ -163,26 +163,78 @@
     });
   });
 
-  /* testimonials slider */
+  /* testimonials slider: autoplay every 3s + arrows + drag; touch scrolls natively */
   $$('[data-tslider]').forEach((sl) => {
     const track = $('[data-track]', sl);
-    const bar = $('[data-bar]', sl);
     const cards = $$('.tcard', sl);
-    const stepW = () => (cards[1] ? Math.abs(cards[1].offsetLeft - cards[0].offsetLeft) : track.clientWidth);
     const dirSign = rtl ? -1 : 1;
-    const update = () => {
-      const max = track.scrollWidth - track.clientWidth;
-      const pos = Math.abs(track.scrollLeft);
-      const ratio = max > 0 ? pos / max : 0;
-      const w = Math.max(track.clientWidth / track.scrollWidth, 0.12) * 100;
-      bar.style.width = `${w}%`;
-      bar.style.insetInlineStart = `${ratio * (100 - w)}%`;
+    const behavior = rm ? 'auto' : 'smooth';
+    const stepW = () => (cards[1] ? Math.abs(cards[1].offsetLeft - cards[0].offsetLeft) : track.clientWidth);
+    const maxPos = () => track.scrollWidth - track.clientWidth;
+    const pos = () => Math.abs(track.scrollLeft);
+    const lastIndex = () => Math.round(maxPos() / stepW());
+    const index = () => (pos() >= maxPos() - 2 ? lastIndex() : Math.round(pos() / stepW()));
+    const scrollToIndex = (i) => track.scrollTo({ left: Math.min(Math.max(i, 0) * stepW(), maxPos()) * dirSign, behavior });
+
+    /* autoplay: stops while dragging/touching, off screen or in a hidden tab */
+    let visible = false; let dragging = false; let touching = false; let timer = 0;
+    const paused = () => rm || dragging || touching || !visible || document.hidden;
+    const restart = () => {
+      clearInterval(timer);
+      timer = paused() ? 0 : setInterval(() => goTo(index() + 1), 3000);
     };
-    $('[data-next]', sl).addEventListener('click', () => track.scrollBy({ left: stepW() * dirSign, behavior: rm ? 'auto' : 'smooth' }));
-    $('[data-prev]', sl).addEventListener('click', () => track.scrollBy({ left: -stepW() * dirSign, behavior: rm ? 'auto' : 'smooth' }));
-    track.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    update();
+    const goTo = (i) => {
+      const last = lastIndex();
+      scrollToIndex(i > last ? 0 : i < 0 ? last : i); // wrap around at both ends
+      restart();
+    };
+    document.addEventListener('visibilitychange', restart);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; restart(); }, { threshold: 0.25 }).observe(sl);
+
+    $('[data-next]', sl).addEventListener('click', () => goTo(index() + 1));
+    $('[data-prev]', sl).addEventListener('click', () => goTo(index() - 1));
+    track.addEventListener('touchstart', () => { touching = true; restart(); }, { passive: true });
+    track.addEventListener('touchend', () => { touching = false; restart(); }, { passive: true });
+
+    /* mouse drag */
+    let startX = 0; let startLeft = 0; let moved = false;
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      dragging = true; moved = false; restart();
+      startX = e.clientX; startLeft = track.scrollLeft;
+      track.setPointerCapture(e.pointerId);
+    });
+    track.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 5) { moved = true; track.classList.add('is-drag'); }
+      if (moved) track.scrollLeft = startLeft - dx;
+    });
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      if (track.hasPointerCapture(e.pointerId)) track.releasePointerCapture(e.pointerId);
+      if (moved) {
+        const dx = (e.clientX - startX) * dirSign; // > 0 means towards the previous card
+        const raw = pos() / stepW();
+        track.classList.remove('is-drag');
+        scrollToIndex(Math.abs(dx) > 40 ? (dx > 0 ? Math.floor(raw) : Math.ceil(raw)) : Math.round(raw));
+      }
+      restart();
+    };
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+    track.addEventListener('dragstart', (e) => e.preventDefault());
+  });
+
+  /* home call-to-action: WhatsApp branch chooser */
+  $$('[data-cta-wa]').forEach((box) => {
+    const btn = $('button', box);
+    const list = $('.cta__menu', box);
+    const set = (o) => { list.hidden = !o; btn.setAttribute('aria-expanded', String(o)); };
+    btn.addEventListener('click', () => { const o = list.hidden; set(o); if (o) $('a', list).focus(); });
+    document.addEventListener('click', (e) => { if (!box.contains(e.target)) set(false); });
+    box.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !list.hidden) { set(false); btn.focus(); } });
   });
 
   /* forms */
@@ -255,6 +307,92 @@
     btn.addEventListener('click', () => { const o = list.hidden; set(o); if (o) $('a', list).focus(); });
     document.addEventListener('click', (e) => { if (!wa.contains(e.target)) set(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !list.hidden) { set(false); btn.focus(); } });
+  }
+
+  /* blog: category filter */
+  $$('[data-blog]').forEach((sec) => {
+    const items = $$('.bfeat, .bcard', sec);
+    const empty = $('[data-bempty]', sec);
+    $$('[data-bfilter]', sec).forEach((b) => b.addEventListener('click', () => {
+      const cat = b.dataset.bfilter;
+      $$('[data-bfilter]', sec).forEach((o) => { o.classList.toggle('is-on', o === b); o.setAttribute('aria-pressed', String(o === b)); });
+      let shown = 0;
+      items.forEach((it) => { const on = cat === 'all' || it.dataset.cat === cat; it.classList.toggle('is-out', !on); if (on) shown += 1; });
+      if (empty) empty.hidden = shown > 0;
+    }));
+  });
+
+  /* article share links (built from the current address) + copy link */
+  const shareUrl = encodeURIComponent(location.href.split('#')[0]);
+  const shareTitle = encodeURIComponent(document.title);
+  const shareTo = {
+    whatsapp: `https://wa.me/?text=${shareTitle}%20${shareUrl}`,
+    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`,
+    x: `https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`,
+  };
+  $$('[data-share]').forEach((a) => { a.href = shareTo[a.dataset.share]; });
+  $$('[data-copy]').forEach((btn) => btn.addEventListener('click', async () => {
+    const note = $('[data-copy-note]', btn.closest('.share'));
+    try { await navigator.clipboard.writeText(location.href.split('#')[0]); } catch { return; }
+    if (note) { note.textContent = btn.dataset.copied; setTimeout(() => { note.textContent = ''; }, 2500); }
+  }));
+
+  /* back to top: shows once the hero (or the inner-page hero) is scrolled past, ring = scroll progress */
+  const top = $('[data-totop]');
+  if (top) {
+    const ringEl = $('[data-totop-ring]', top);
+    const heroEl = $('.hero, .phero');
+    const heroEnd = () => (heroEl ? heroEl.offsetTop + heroEl.offsetHeight : window.innerHeight) - (hdr ? hdr.offsetHeight : 0);
+    let ticking = false;
+    const sync = () => {
+      ticking = false;
+      const max = doc.scrollHeight - window.innerHeight;
+      const y = window.scrollY;
+      const on = max > 0 && y > heroEnd();
+      top.classList.toggle('is-on', on);
+      top.tabIndex = on ? 0 : -1;
+      ringEl.style.strokeDashoffset = String(100 - Math.min(Math.max(max > 0 ? y / max : 0, 0), 1) * 100);
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(sync); } }, { passive: true });
+    window.addEventListener('resize', sync);
+    top.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' });
+      top.blur();
+    });
+    sync();
+  }
+
+  /* walking mascot: walks with the scroll (progress = position), faces the scroll direction,
+     waves at the top, jumps at the bottom, stands still in between */
+  const walker = $('[data-walker]');
+  if (walker) {
+    const body = $('[data-walker-body]', walker);
+    const rtl = document.documentElement.dir === 'rtl';
+    let cur = 0, target = 0, raf = 0, idle = 0, moving = false, lastY = window.scrollY;
+    const maxY = () => doc.scrollHeight - window.innerHeight;
+    const pose = (p) => { if (walker.dataset.pose !== p) walker.dataset.pose = p; };
+    const rest = () => { const m = maxY(), y = window.scrollY; pose(y < 40 ? 'wave' : m > 0 && y >= m - 4 ? 'jump' : 'stand'); };
+    const place = () => { body.style.transform = `translate3d(${(rtl ? -1 : 1) * cur * Math.max(walker.clientWidth - body.offsetWidth, 0)}px, 0, 0)`; };
+    const loop = () => {
+      cur += (target - cur) * 0.12;
+      if (rm || Math.abs(target - cur) < 0.0005) cur = target;
+      place();
+      raf = cur !== target ? requestAnimationFrame(loop) : 0;
+      if (!raf && !moving) rest();
+    };
+    const update = () => { const m = maxY(); target = m > 0 ? Math.min(Math.max(window.scrollY / m, 0), 1) : 0; if (!raf) raf = requestAnimationFrame(loop); };
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (y !== lastY) walker.classList.toggle('is-flip', (y > lastY) === rtl);
+      lastY = y;
+      moving = true; pose('walk');
+      clearTimeout(idle);
+      idle = setTimeout(() => { moving = false; if (!raf) rest(); }, 160);
+      update();
+    }, { passive: true });
+    window.addEventListener('resize', () => { update(); place(); });
+    update(); rest();
   }
 
   /* cursor ring */

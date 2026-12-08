@@ -1,6 +1,6 @@
 // English content. Order of services, work items, method & why matches tools/data.mjs.
 
-export const nav = ['Home', 'About', 'Services', 'Work', 'Contact'];
+export const nav = ['Home', 'About', 'Services', 'Work', 'Blog', 'Contact'];
 
 export const services = {
   strategy: {
@@ -39,14 +39,14 @@ export const services = {
     cta: 'Bring your idea to life',
   },
   'web-development': {
-    name: 'Website Design & Development',
+    name: 'Website Development',
     short: 'We design and build websites that combine a professional look with ease of use, giving your customers a digital experience that helps them discover your services and reach you.',
     intro: 'Your website is your first digital storefront. We design and develop professional websites that pair attractive design with usability and help your business grow online.',
     items: ['UX/UI planning and design.', 'Corporate website design and development.', 'E-commerce store design and development.', 'Landing page design.', 'Website copywriting and SEO.', 'Maintenance, updates and technical support.'],
     cta: 'Launch your digital presence',
   },
   apps: {
-    name: 'App Development & Technical Solutions',
+    name: 'Apps & Technical Solutions',
     short: 'We develop apps and technical systems that fit the way you work, helping you improve your services and run your business more efficiently.',
     intro: 'The right technology can change how you run your business and serve your customers. We build custom apps and systems that help companies improve their operations and deliver more efficient services.',
     items: ['iOS & Android mobile apps.', 'Web applications.', 'Custom software and systems.', 'Systems and app integration.', 'Technical support, maintenance and updates.'],
@@ -131,7 +131,7 @@ export const ui = {
     l1: 'Solutions beyond', l2: 'expectations.',
     sub: 'Because your brand deserves a smarter idea… and a bigger impact.',
     body: 'We see an opportunity in every challenge and the potential for something bigger in every idea. We bring together experience, creativity and technology to help your brand make a real difference and go beyond its ambitions.',
-    cta1: 'Explore our solutions', cta2: 'Start your project with us',
+    cta1: 'Company profile', cta2: 'Free consultation',
     pause: 'Pause video', play: 'Play video',
   },
 
@@ -140,7 +140,7 @@ export const ui = {
     p1: "For more than 10 years in the Saudi and Gulf markets, we've been building expertise and learning what businesses need across different markets. Every project was a chance to learn, and every challenge helped us see the bigger picture.",
     p2: 'Today, we bring marketing, creative and technical expertise together under one vision: to be a partner that helps your brand think differently, move with confidence and achieve real growth.',
     cta: 'Get to know Hulul',
-    imgAlt: 'A team in a meeting at the office',
+    imgAlt: 'The Hulul team at the agency office',
     mission: 'Our mission',
     missionText: 'We see the opportunities beyond the challenges, and turn ideas into innovative solutions that give businesses more room to grow and stand out.',
     vision: 'Our vision',
@@ -183,7 +183,7 @@ export const ui = {
 
   clients: { h2: 'Brands that left their mark.', p: "We're proud of the trust of the brands that chose Hulul to be part of their journey.", slot: 'Client logo' },
   method: { h2: 'This is how we see further.', p: 'Every project is different, but every success starts with the right understanding, a clear plan and thoughtful execution.' },
-  why: { h2: 'Why Hulul?', lead: "Because conventional solutions don't create exceptional results.", imgAlt: 'A team discussing a project in a modern office' },
+  why: { h2: 'Why Hulul?', lead: "Because conventional solutions don't create exceptional results.", imgAlt: 'The Hulul media production studio' },
 
   testi: {
     h2: 'The impact shows in their experience.',

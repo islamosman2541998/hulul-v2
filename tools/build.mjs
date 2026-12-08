@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import * as AR from './data.mjs';
 import { ui as uiAr } from './ui.ar.mjs';
 import * as EN from './data.en.mjs';
+import { posts } from './blog.mjs';
+import { faq } from './faq.mjs';
 
 const { px, site, heroMedia, pageImages, partners, svcCategory } = AR;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,9 +21,23 @@ const v2 = {
     weAre: 'نحن', brand: 'حلول',
     eyebrows: { services: 'خدماتنا', work: 'أعمالنا', clients: 'عملاؤنا', method: 'منهجيتنا', testi: 'آراء العملاء', contact: 'تواصل معنا', why: 'لماذا حلول؟', about: 'من نحن', story: 'قصتنا' },
     readMore: 'اقرأ المزيد', loadMore: 'عرض المزيد', viewAll: 'كل الأعمال', startNow: 'ابدأ مشروعك',
-    story: 'قصتنا', bigWord: 'حلول',
+    story: 'قصتنا',
     storyH: 'رحلة بدأت من أكثر من 10 سنوات… وما زالت تتطلع إلى أبعد.',
     nav: 'روابط', contactCol: 'تواصل', addressCol: 'العنوان',
+    faq: {
+      eyebrow: 'الأسئلة الشائعة', h2: 'أسئلة بنسمعها كتير.',
+      p: 'جمعنا هنا إجابات أكثر الأسئلة اللي بتوصلنا. لو سؤالك مش موجود، تواصل معنا وهنرد عليك بسرعة.',
+      cta: 'اسألنا مباشرة',
+    },
+    blog: {
+      eyebrow: 'المدونة', title: 'أفكار ونصائح من فريق حلول',
+      lead: 'مقالات عملية عن التسويق والهوية والمحتوى والتقنية، تساعدك تتخذ قرارات أوضح لعلامتك.',
+      pageTitle: 'المدونة | حلول', desc: 'مقالات ونصائح عملية من فريق حلول عن الاستراتيجية والهوية والتسويق الرقمي والمحتوى والمواقع والذكاء الاصطناعي.',
+      all: 'الكل', filtersAria: 'تصفية المقالات حسب التصنيف', empty: 'لا توجد مقالات في هذا التصنيف حاليًا.',
+      featured: 'أحدث مقال', read: 'اقرأ المقال', mins: (n) => `${n} دقائق قراءة`,
+      share: 'شارك المقال', copy: 'نسخ الرابط', copied: 'تم نسخ الرابط',
+      related: 'مقالات قد تهمك', back: 'كل المقالات', svcBox: 'هل تحتاج مساعدة في هذا؟', svcLink: (n) => `تعرّف على خدمة ${n}`,
+    },
   },
   en: {
     menu: 'Menu', close: 'Close', follow: 'Follow us', menuWord: 'MENU',
@@ -29,15 +45,34 @@ const v2 = {
     weAre: 'WE ARE', brand: 'HULUL',
     eyebrows: { services: 'Our services', work: 'Our work', clients: 'Our clients', method: 'Our method', testi: 'Testimonials', contact: 'Contact us', why: 'Why Hulul', about: 'About us', story: 'Our story' },
     readMore: 'Read more', loadMore: 'Load more', viewAll: 'View all work', startNow: 'Start your project',
-    story: 'Our story', bigWord: 'HULUL',
+    story: 'Our story',
     storyH: 'A journey that started more than 10 years ago… and still looks further.',
     nav: 'Navigation', contactCol: 'Contact', addressCol: 'Address',
+    faq: {
+      eyebrow: 'FAQ', h2: 'Questions we hear often.',
+      p: "Here are answers to the questions we get the most. If yours isn't here, get in touch and we'll reply quickly.",
+      cta: 'Ask us directly',
+    },
+    blog: {
+      eyebrow: 'Blog', title: 'Ideas and advice from the Hulul team',
+      lead: 'Practical articles on marketing, branding, content and technology to help you make clearer decisions for your brand.',
+      pageTitle: 'Blog | Hulul', desc: 'Practical articles and advice from the Hulul team on strategy, branding, digital marketing, content, websites and AI.',
+      all: 'All', filtersAria: 'Filter articles by category', empty: 'No articles in this category yet.',
+      featured: 'Latest article', read: 'Read article', mins: (n) => `${n} min read`,
+      share: 'Share this article', copy: 'Copy link', copied: 'Link copied',
+      related: 'You may also like', back: 'All articles', svcBox: 'Need help with this?', svcLink: (n) => `Explore our ${n} service`,
+    },
   },
 };
 
 /* ---------- content per language ---------- */
 const mapTesti = (lang) => AR.testimonials.map((t) => ({
   ...t, name: typeof t.name === 'string' ? t.name : t.name[lang], quote: t.quote[lang], work: t.work[lang],
+}));
+// newest first; date shown in each language (Latin digits, like the rest of the site)
+const fmtDate = (iso, lang) => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
+const mapPosts = (lang) => [...posts].sort((a, b) => b.date.localeCompare(a.date)).map((p) => ({
+  ...p, title: p.title[lang], excerpt: p.excerpt[lang], body: p.body[lang], dateText: fmtDate(p.date, lang),
 }));
 const content = {
   ar: {
@@ -47,6 +82,7 @@ const content = {
     cats: AR.workCategories,
     work: AR.work.map((w) => ({ ...w, cat: svcCategory[w.svc], title: w.ar })),
     numbers: AR.numbers, method: AR.method, why: AR.why, testimonials: mapTesti('ar'),
+    posts: mapPosts('ar'),
   },
   en: {
     T: EN.ui, V: v2.en,
@@ -56,6 +92,7 @@ const content = {
     work: AR.work.map((w) => ({ ...w, cat: svcCategory[w.svc], title: w.en })),
     numbers: AR.numbers.map((n, i) => ({ ...n, label: EN.numbers[i] })),
     method: EN.method, why: EN.why, testimonials: mapTesti('en'),
+    posts: mapPosts('en'),
   },
 };
 
@@ -78,21 +115,24 @@ const icon = {
   facebook: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z"/></svg>',
   instagram: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg>',
   linkedin: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1V21h-4v-4.9c0-1.17-.02-2.68-1.63-2.68-1.64 0-1.89 1.28-1.89 2.6V21h-4z"/></svg>',
+  x: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7 8 10.3h-6.2l-4.9-6.3L5.4 21H2.3l7.3-8.2L1.9 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg>',
+  link: sv(ln('M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2')),
   youtube: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15.1V8.9l5.2 3.1z"/></svg>',
 };
-// line icons for the services (same order as services)
-const svcIcon = {
-  strategy: sv('<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.4"/>' + ln('M12 12l7-7M16 5h3v3')),
-  branding: sv(ln('M12 3 4 9l8 12 8-12-8-6zM4 9h16M9 9l3 12 3-12M8.5 3.8 9 9M15.5 3.8 15 9')),
-  'digital-marketing': sv(ln('M4 10v4h3l6 4V6L7 10H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11')),
-  'social-media': sv(ln('M5 5h11a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H11l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 10.5h.01M11.5 10.5h.01M15 10.5h.01')),
-  'content-production': sv(ln('M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z') + '<circle cx="12" cy="12.5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.4"/>'),
-  'web-development': sv(ln('M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6zM3 9h18M6.5 6.5h.01M9 6.5h.01M10 13l-2 2 2 2M14 13l2 2-2 2')),
-  apps: sv(ln('M7 3h10a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 17 21H7a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 7 3zM10.5 18h3M9 8h2v2H9zM13 8h2v2h-2zM9 12h2v2H9zM13 12h2v2h-2z')),
-  'ai-solutions': sv(ln('M8 8h8v8H8zM5 10h3M5 14h3M16 10h3M16 14h3M10 5v3M14 5v3M10 16v3M14 16v3')),
-  'influencer-marketing': sv('<circle cx="10" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.4"/>' + ln('M3.5 20a6.5 6.5 0 0 1 11.5-4.2M18 13.5l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z')),
-  crm: sv('<circle cx="8.5" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="16.5" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/>' + ln('M3 19a5.5 5.5 0 0 1 11 0M13.5 18.5a4 4 0 0 1 7.5-1.5')),
+// Hulul mascot illustration per service (files in assets/img/mascots)
+const svcMascot = {
+  strategy: 'presentation.png',
+  branding: 'palette.png',
+  'digital-marketing': 'billboard.png',
+  'social-media': 'reporter.png',
+  'content-production': 'video-camera.png',
+  'web-development': 'laptop-phone.png',
+  apps: 'apps-phone.webp',
+  'ai-solutions': 'ai.webp',
+  'influencer-marketing': 'selfie.png',
+  crm: 'crm-dashboard.webp',
 };
+const mascot = (x, slug) => `<img src="${x.R}assets/img/mascots/${svcMascot[slug]}" alt="" width="150" height="150" loading="lazy" decoding="async">`;
 const whyIcons = [
   sv(ln('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z')),
   sv('<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.4"/>' + ln('M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z')),
@@ -152,7 +192,7 @@ const header = (x, active) => `
     <ol class="menu__nav">
       ${x.C.nav.map((n, i) => `<li style="--i:${i}"><a href="${x.L}${n.href}"${n.key === active ? ' aria-current="page"' : ''}><small dir="ltr">${pad(i + 1)}.</small>${n.label}</a></li>`).join('')}
     </ol>
-    <div class="menu__side" style="--i:5">
+    <div class="menu__side" style="--i:${x.C.nav.length}">
       <a class="pill" href="${x.L}start-project.html">${x.T.startProject}</a>
       ${langSwitch(x)}
       <ul class="menu__contact">
@@ -169,12 +209,6 @@ const header = (x, active) => `
 </aside>`;
 
 const footer = (x) => `
-<section class="big" aria-hidden="true">
-  <div class="wrap big__in">
-    <span class="big__word">${x.V.bigWord}</span>
-    <p class="big__line">${x.T.footerText}</p>
-  </div>
-</section>
 <footer class="ftr">
   <div class="wrap ftr__grid">
     <div class="ftr__brand">
@@ -211,9 +245,15 @@ const footer = (x) => `
     ${site.branches.map((b) => `<a href="${b.whatsapp}" target="_blank" rel="noopener">${b.name[x.T.lang]}</a>`).join('')}
   </div>
   <div class="wa__row">
-    <span class="wa__label">${x.T.contactH}</span>
-    <button class="wa__btn" type="button" aria-expanded="false" aria-controls="wa-menu" aria-label="${x.T.waAria}" data-wa-toggle>${icon.whatsapp}</button>
+    <button class="wa__btn" type="button" aria-expanded="false" aria-controls="wa-menu" aria-label="${x.T.waAria}" data-wa-toggle><img class="wa__mascot" src="${x.R}assets/img/mascots/whatsapp.webp" alt="" width="251" height="300" decoding="async" draggable="false"></button>
   </div>
+</div>
+<button type="button" class="totop" aria-label="${x.T.lang === 'ar' ? 'العودة إلى أعلى الصفحة' : 'Back to top'}" data-totop>
+  <svg class="totop__ring" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" pathLength="100" data-totop-ring/></svg>
+  ${icon.arrow.replace('class="i"', 'class="i totop__ic"')}
+</button>
+<div class="walker" aria-hidden="true" data-walker data-pose="wave">
+  <div class="walker__body" data-walker-body><span class="walker__shadow"></span><span class="walker__fig"><img src="${x.R}assets/img/mascots/walker-stand.webp" alt="" width="146" height="260" decoding="async" draggable="false" data-pose="stand"><img src="${x.R}assets/img/mascots/walker-walk.webp" alt="" width="152" height="260" decoding="async" draggable="false" data-pose="walk"><img src="${x.R}assets/img/mascots/walker-wave.webp" alt="" width="183" height="260" decoding="async" draggable="false" data-pose="wave"><img src="${x.R}assets/img/mascots/walker-jump.webp" alt="" width="187" height="260" decoding="async" draggable="false" data-pose="jump"></span></div>
 </div>
 <div class="cursor" aria-hidden="true" data-cursor></div>
 <script src="${x.R}assets/js/main.js" defer></script>
@@ -267,11 +307,11 @@ const weAre = (x, withCta = true) => `
       </dl>
     </div>
     <div class="we__collage">
-      <figure class="we__a">${img(7984734, x.T.about.imgAlt, 900)}</figure>
-      <figure class="we__b">${img(8938280, x.T.why.imgAlt, 700)}</figure>
+      <figure class="we__a"><img src="${x.R}assets/img/about/hulul-team.webp" alt="${x.T.about.imgAlt}" width="1122" height="1402" loading="lazy" decoding="async"></figure>
+      <figure class="we__b"><img src="${x.R}assets/img/about/hulul-studio.png" alt="${x.T.why.imgAlt}" width="382" height="382" loading="lazy" decoding="async"></figure>
     </div>
   </div>
-  <figure class="wrap we__wide">${img(39470846, '', 1920)}</figure>
+  <figure class="wrap we__wide"><img src="${x.R}assets/img/about/hulul-services-banner.webp" alt="${x.T.lang === 'ar' ? 'خدمات حلول: التسويق الرقمي، التصميم والهوية، المواقع والتطبيقات، الإنتاج الإعلامي، التسويق بالمؤثرين، التغطية الإعلامية، الإعلانات الخارجية، الطباعة، الإنتاج الصوتي، والدورات التدريبية' : 'Hulul services: digital marketing, graphic design and branding, websites and apps, media production, influencer marketing, media coverage, outdoor and indoor advertising, printing, audio production, and training courses'}" width="2000" height="688" loading="lazy" decoding="async"></figure>
 </section>`;
 
 const servicesBlock = (x, heading = true) => `
@@ -281,7 +321,7 @@ const servicesBlock = (x, heading = true) => `
     <ul class="svcs__grid">
       ${x.C.services.map((s, i) => `<li class="svcs__card">
         <a href="${x.L}services/${s.slug}.html">
-          <span class="svcs__ic">${svcIcon[s.slug]}</span>
+          <span class="svcs__ic">${mascot(x, s.slug)}</span>
           <span class="svcs__num">${pad(i + 1)}</span>
           <h3>${s.name}</h3>
           <p>${s.short}</p>
@@ -351,12 +391,23 @@ const clientsBlock = (x) => `
 <section class="clients sec" aria-labelledby="clients-h">
   <div class="wrap">
     <div class="head head--center">${eyebrow(x.V.eyebrows.clients)}<h2 class="h2" id="clients-h">${x.T.clients.h2}</h2><p>${x.T.clients.p}</p></div>
-    <ul class="logos">
-      ${partners.map((p) => {
-        const im = `<img src="${x.R}assets/img/partners/${p.file}" alt="${p.name}" loading="lazy" decoding="async">`;
-        return `<li${p.color ? ' class="is-color"' : ''}>${p.href ? `<a href="${p.href}" target="_blank" rel="noopener">${im}</a>` : im}</li>`;
-      }).join('')}
-    </ul>
+  </div>
+  <div class="marquees">
+    ${[partners, [...partners].reverse()].map((row, r) => {
+      // a row = the logos twice (wide enough for large screens), then the same set again for the seamless loop
+      const logos = (hideAll) => [...row, ...row].map((p, i) => {
+        const hidden = hideAll || i >= row.length;
+        const im = `<img src="${x.R}assets/img/partners/${p.file}" alt="${hidden ? '' : p.name}" loading="lazy" decoding="async">`;
+        const link = p.href ? `<a href="${p.href}" target="_blank" rel="noopener"${hidden ? ' tabindex="-1"' : ''}>${im}</a>` : im;
+        return `<li${p.color ? ' class="is-color"' : ''}${hidden ? ' aria-hidden="true"' : ''}>${link}</li>`;
+      }).join('');
+      return `<div class="marquee${r ? ' marquee--rev' : ''}">
+      <div class="marquee__track">
+        <ul class="logos"${r ? ' aria-hidden="true"' : ''}>${logos(r > 0)}</ul>
+        <ul class="logos" aria-hidden="true">${logos(true)}</ul>
+      </div>
+    </div>`;
+    }).join('\n    ')}
   </div>
 </section>`;
 
@@ -376,6 +427,19 @@ const methodBlock = (x) => `
   </div>
 </section>`;
 
+const faqBlock = (x) => {
+  const F = x.V.faq; const lang = x.T.lang;
+  const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((it) => ({ '@type': 'Question', name: it.q[lang], acceptedAnswer: { '@type': 'Answer', text: it.a[lang] } })) };
+  return `
+<section class="faq sec" id="faq" aria-labelledby="faq-h">
+  <div class="wrap split">
+    <div class="split__aside">${eyebrow(F.eyebrow)}<h2 class="h2" id="faq-h">${F.h2}</h2><p>${F.p}</p><a class="pill pill--ghost" href="${x.L}contact.html">${F.cta}</a></div>
+    ${accordion(faq.map((it, i) => ({ id: `faq${i}`, t: it.q[lang], d: `<p>${it.a[lang]}</p>` })))}
+  </div>
+  <script type="application/ld+json">${JSON.stringify(ld)}</script>
+</section>`;
+};
+
 const storyBlock = (x) => `
 <section class="method sec" aria-labelledby="story-h">
   <div class="wrap split">
@@ -393,21 +457,32 @@ const testiBlock = (x) => {
   const rtl = x.T.dir === 'rtl';
   return `
 <section class="testi sec" aria-labelledby="testi-h">
-  <div class="wrap">
-    <div class="head head--row"><div>${eyebrow(x.V.eyebrows.testi)}<h2 class="h2" id="testi-h">${S.h2}</h2></div><p>${S.p}</p></div>
-    <div class="tslider" data-tslider aria-roledescription="carousel" aria-label="${S.aria}">
+  <div class="wrap" data-tslider>
+    <div class="head head--row testi__head">
+      <div>${eyebrow(x.V.eyebrows.testi)}<h2 class="h2" id="testi-h">${S.h2}</h2></div>
+      <div class="testi__side">
+        <p>${S.p}</p>
+        <div class="tslider__arrows">
+          <button type="button" class="tslider__btn" data-prev aria-label="${S.prev}">${rtl ? icon.arrow.replace('class="i"', 'class="i i--flip"') : icon.arrow}</button>
+          <button type="button" class="tslider__btn" data-next aria-label="${S.next}">${rtl ? icon.arrow : icon.arrow.replace('class="i"', 'class="i i--flip"')}</button>
+        </div>
+      </div>
+    </div>
+    <div class="tslider" aria-roledescription="carousel" aria-label="${S.aria}">
       <ul class="tslider__track" data-track>
         ${x.C.testimonials.map((t, i) => `<li class="tcard" aria-roledescription="slide" aria-label="${S.of(i + 1, x.C.testimonials.length)}">
-          <span class="tcard__q">${icon.quote}</span>
+          <div class="tcard__top">
+            <span class="tcard__logo${t.color ? ' is-color' : ''}"><img src="${x.R}assets/img/partners/${t.logo}" alt="" loading="lazy" decoding="async" draggable="false"></span>
+            <span class="tcard__q">${icon.quote}</span>
+          </div>
           <p class="tcard__text${t.quote ? '' : ' is-pending'}">${t.quote || S.pending(t.name)}</p>
-          <div class="tcard__who"><strong>${t.name}</strong><span>${S.delivered} ${t.work}</span></div>
+          <div class="tcard__who">
+            <strong>${t.name}</strong>
+            <span class="tcard__lbl">${S.delivered.replace(/:$/, '')}</span>
+            <ul class="tcard__tags">${t.work.split(' · ').map((w) => `<li>${w}</li>`).join('')}</ul>
+          </div>
         </li>`).join('')}
       </ul>
-      <div class="tslider__ctl">
-        <button type="button" class="circle" data-prev aria-label="${S.prev}">${rtl ? icon.chevR : icon.chevL}</button>
-        <span class="tslider__bar" aria-hidden="true"><span data-bar></span></span>
-        <button type="button" class="circle" data-next aria-label="${S.next}">${rtl ? icon.chevL : icon.chevR}</button>
-      </div>
     </div>
   </div>
 </section>`;
@@ -447,7 +522,101 @@ const contactBlock = (x) => {
 </section>`;
 };
 
-/* ---------- pages ---------- */
+/* home: short call-to-action instead of the full contact form */
+const ctaBlock = (x) => {
+  const K = x.T.contact;
+  return `
+<section class="cta sec" id="contact" aria-labelledby="cta-h">
+  <div class="wrap">
+    <div class="cta__box">
+      <div class="cta__text">
+        ${eyebrow(x.V.eyebrows.contact)}
+        <h2 class="h2" id="cta-h">${K.h2}</h2>
+        <p>${K.p}</p>
+      </div>
+      <div class="cta__btns">
+        <div class="cta__wa" data-cta-wa>
+          <button type="button" class="pill pill--gold" aria-expanded="false" aria-controls="cta-wa-menu">${icon.whatsapp}<span>${K.wa}</span></button>
+          <div class="cta__menu" id="cta-wa-menu" hidden>
+            <p>${x.T.waChoose}</p>
+            ${site.branches.map((b) => `<a href="${b.whatsapp}" target="_blank" rel="noopener">${b.name[x.T.lang]}</a>`).join('')}
+          </div>
+        </div>
+        <a class="pill pill--ghost" href="${x.L}contact.html">${x.T.pages.contact.h1}${x.T.dir === 'rtl' ? icon.arrow : icon.arrow.replace('class="i"', 'class="i i--flip"')}</a>
+      </div>
+    </div>
+  </div>
+</section>`;
+};
+
+/* ---------- blog ---------- */
+const svcOf = (x, slug) => x.C.services.find((v) => v.slug === slug);
+const blogMeta = (x, p, link = false) => {
+  const svc = svcOf(x, p.svc);
+  const cat = link ? `<a class="bcat" href="${x.L}services/${svc.slug}.html">${svc.name}</a>` : `<span class="bcat">${svc.name}</span>`;
+  return `<span class="bmeta">${cat}<time datetime="${p.date}">${p.dateText}</time><span>${x.V.blog.mins(p.mins)}</span></span>`;
+};
+const blogCard = (x, p) => `<li class="bcard" data-cat="${p.svc}">
+  <a href="${x.L}blog/${p.slug}.html">
+    <span class="bcard__media">${img(p.img, '', 900)}</span>
+    <span class="bcard__body">
+      ${blogMeta(x, p)}
+      <h3>${p.title}</h3>
+      <p>${p.excerpt}</p>
+      <span class="more">${x.V.blog.read}</span>
+    </span>
+  </a>
+</li>`;
+const blogBlock = (x) => {
+  const B = x.V.blog; const [first, ...rest] = x.C.posts;
+  const cats = x.C.services.filter((v) => x.C.posts.some((p) => p.svc === v.slug));
+  return `
+<section class="blog sec" data-blog>
+  <div class="wrap">
+    <div class="filter" role="group" aria-label="${B.filtersAria}">
+      <button type="button" class="is-on" data-bfilter="all" aria-pressed="true">${B.all}</button>
+      ${cats.map((c) => `<span aria-hidden="true">/</span><button type="button" data-bfilter="${c.slug}" aria-pressed="false">${c.name}</button>`).join('')}
+    </div>
+    <article class="bfeat" data-cat="${first.svc}">
+      <a href="${x.L}blog/${first.slug}.html">
+        <span class="bfeat__media">${img(first.img, '', 1400)}<span class="bfeat__tag">${B.featured}</span></span>
+        <span class="bfeat__body">
+          ${blogMeta(x, first)}
+          <h2>${first.title}</h2>
+          <p>${first.excerpt}</p>
+          <span class="more">${B.read}</span>
+        </span>
+      </a>
+    </article>
+    <ul class="bgrid">${rest.map((p) => blogCard(x, p)).join('')}</ul>
+    <p class="work__empty" hidden data-bempty>${B.empty}</p>
+  </div>
+</section>`;
+};
+const postBody = (blocks) => blocks.map((b) => {
+  if (typeof b === 'string') return `<p>${b}</p>`;
+  const [type, val] = b;
+  if (type === 'h') return `<h2>${val}</h2>`;
+  if (type === 'ul') return `<ul>${val.map((li) => `<li>${li}</li>`).join('')}</ul>`;
+  if (type === 'quote') return `<blockquote><p>${val}</p></blockquote>`;
+  throw new Error(`unknown block ${type}`);
+}).join('\n        ');
+const shareLinks = (x) => {
+  const B = x.V.blog;
+  const btn = (net, label, ic) => `<li><a href="#" class="share__btn" data-share="${net}" target="_blank" rel="noopener" aria-label="${label}">${ic}</a></li>`;
+  return `<div class="share">
+      <p class="share__h">${B.share}</p>
+      <ul class="share__list">
+        ${btn('whatsapp', 'WhatsApp', icon.whatsapp)}
+        ${btn('linkedin', 'LinkedIn', icon.linkedin)}
+        ${btn('facebook', 'Facebook', icon.facebook)}
+        ${btn('x', 'X', icon.x)}
+        <li><button type="button" class="share__btn" data-copy data-copied="${B.copied}" aria-label="${B.copy}">${icon.link}</button></li>
+      </ul>
+      <p class="share__note" role="status" aria-live="polite" data-copy-note></p>
+    </div>`;
+};
+
 const routes = [];
 const add = (file, render) => routes.push({ file, render });
 
@@ -465,18 +634,17 @@ add('index.html', (x) => {
     <p class="hero__sub">${H.sub} ${H.body}</p>
     <div class="hero__cta">
       <a class="pill" href="${x.L}start-project.html">${H.cta2}</a>
-      <a class="tlink tlink--light" href="#services">${H.cta1}</a>
+      <a class="tlink tlink--light" href="${x.R}assets/files/hulul-company-profile.pdf" target="_blank" rel="noopener">${H.cta1}</a>
     </div>
   </div>
 </section>
-${whyBand(x)}
 ${weAre(x)}
 ${servicesBlock(x)}
 ${workBlock(x)}
 ${clientsBlock(x)}
-${methodBlock(x)}
+${faqBlock(x)}
 ${testiBlock(x)}
-${contactBlock(x)}`,
+${ctaBlock(x)}`,
   });
 });
 
@@ -516,14 +684,14 @@ AR.services.forEach((_, i) => {
 ${pageHero(x, { eyebrowText: `${x.V.eyebrows.services} · ${pad(i + 1)}`, title: s.name, lead: s.intro, crumbs: [{ label: x.T.servicesH, href: 'services.html' }, { label: s.name }], imgId: s.img })}
 <section class="sdetail sec">
   <div class="wrap split">
-    <div class="split__aside"><span class="sdetail__ic">${svcIcon[s.slug]}</span><h2 class="h2">${x.T.svc.included(s.name)}</h2><a class="pill pill--gold" href="${x.L}start-project.html?service=${s.slug}">${s.cta}</a></div>
+    <div class="split__aside"><span class="sdetail__ic">${mascot(x, s.slug)}</span><h2 class="h2">${x.T.svc.included(s.name)}</h2><a class="pill pill--gold" href="${x.L}start-project.html?service=${s.slug}">${s.cta}</a></div>
     <ol class="sdetail__list">${s.items.map((it, k) => `<li><span>${pad(k + 1)}</span>${it}</li>`).join('')}</ol>
   </div>
 </section>
 <section class="svcs sec svcs--more">
   <div class="wrap">
     <div class="head head--row"><div>${eyebrow(x.T.svc.otherAria)}</div><a class="tlink" href="${x.L}services.html">${x.T.svc.all}</a></div>
-    <ul class="svcs__grid">${others.map((o) => `<li class="svcs__card"><a href="${x.L}services/${o.slug}.html"><span class="svcs__ic">${svcIcon[o.slug]}</span><h3>${o.name}</h3><p>${o.short}</p><span class="more">${x.V.readMore}</span></a></li>`).join('')}</ul>
+    <ul class="svcs__grid">${others.map((o) => `<li class="svcs__card"><a href="${x.L}services/${o.slug}.html"><span class="svcs__ic">${mascot(x, o.slug)}</span><h3>${o.name}</h3><p>${o.short}</p><span class="more">${x.V.readMore}</span></a></li>`).join('')}</ul>
   </div>
 </section>
 ${methodBlock(x)}`,
@@ -539,6 +707,70 @@ add('work.html', (x) => {
 ${pageHero(x, { eyebrowText: x.V.eyebrows.work, title: x.T.work.h2, lead: x.T.work.p, crumbs: [{ label: P.h1 }], imgId: pageImages.work })}
 ${workBlock(x, { heading: false, page: true })}
 ${clientsBlock(x)}`,
+  });
+});
+
+add('blog.html', (x) => {
+  const B = x.V.blog;
+  return page(x, {
+    title: B.pageTitle, desc: B.desc, active: 'blog',
+    body: `
+${pageHero(x, { eyebrowText: B.eyebrow, title: B.title, lead: B.lead, crumbs: [{ label: B.eyebrow }], imgId: pageImages.blog })}
+${blogBlock(x)}
+${ctaBlock(x)}`,
+  });
+});
+
+posts.forEach((src) => {
+  add(`blog/${src.slug}.html`, (x) => {
+    const B = x.V.blog;
+    const p = x.C.posts.find((q) => q.slug === src.slug);
+    const svc = svcOf(x, p.svc);
+    const others = x.C.posts.filter((q) => q.slug !== p.slug);
+    const related = [...others.filter((q) => q.svc === p.svc), ...others.filter((q) => q.svc !== p.svc)].slice(0, 3);
+    const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.excerpt, datePublished: p.date, inLanguage: x.T.lang, image: px(p.img, 1600), author: { '@type': 'Organization', name: x.T.lang === 'ar' ? 'حلول' : 'Hulul' }, publisher: { '@type': 'Organization', name: x.T.lang === 'ar' ? 'حلول' : 'Hulul' } };
+    return page(x, {
+      title: `${p.title}${x.T.pages.suffix}`, desc: p.excerpt, active: 'blog',
+      body: `
+<article class="post">
+  <header class="phero post__hero">
+    <div class="phero__bg">${img(p.img, '', 1920, '', true)}</div>
+    <div class="wrap post__head">
+      <nav class="crumbs" aria-label="${x.T.crumbsAria}"><ol>
+        <li><a href="${x.L}index.html">${x.T.home}</a></li>
+        <li><a href="${x.L}blog.html">${B.eyebrow}</a></li>
+        <li aria-current="page">${p.title}</li>
+      </ol></nav>
+      ${blogMeta(x, p, true)}
+      <h1 class="phero__title post__title">${p.title}</h1>
+      <p class="phero__lead">${p.excerpt}</p>
+    </div>
+  </header>
+  <div class="sec post__sec">
+    <div class="wrap post__grid">
+      <div class="prose">
+        ${postBody(p.body)}
+        <aside class="post__svc">
+          <span class="post__svc-ic">${mascot(x, svc.slug)}</span>
+          <div><p class="post__svc-h">${B.svcBox}</p><a class="tlink" href="${x.L}services/${svc.slug}.html">${B.svcLink(svc.name)}</a></div>
+        </aside>
+      </div>
+      <aside class="post__aside">
+        ${shareLinks(x)}
+        <a class="tlink" href="${x.L}blog.html">${B.back}</a>
+      </aside>
+    </div>
+  </div>
+  <script type="application/ld+json">${JSON.stringify(ld)}</script>
+</article>
+<section class="blog blog--related sec" aria-labelledby="related-h">
+  <div class="wrap">
+    <div class="head head--row"><h2 class="h2" id="related-h">${B.related}</h2><a class="tlink" href="${x.L}blog.html">${B.back}</a></div>
+    <ul class="bgrid">${related.map((q) => blogCard(x, q)).join('')}</ul>
+  </div>
+</section>
+${ctaBlock(x)}`,
+    });
   });
 });
 

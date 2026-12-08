@@ -62,6 +62,7 @@ export const nav = [
   { label: 'من نحن', href: 'about.html', key: 'about' },
   { label: 'خدماتنا', href: 'services.html', key: 'services' },
   { label: 'أعمالنا', href: 'work.html', key: 'work' },
+  { label: 'المدونة', href: 'blog.html', key: 'blog' },
   { label: 'تواصل معنا', href: 'contact.html', key: 'contact' },
 ];
 
@@ -152,8 +153,8 @@ export const services = [
   },
   {
     slug: 'web-development',
-    ar: 'تصميم وتطوير المواقع الإلكترونية',
-    en: 'Website Design & Development',
+    ar: 'تطوير المواقع الإلكترونية',
+    en: 'Website Development',
     img: 36747234,
     short: 'نصمم ونطور مواقع تجمع بين الشكل الاحترافي وسهولة الاستخدام، وتقدم لعملائك تجربة رقمية تساعدهم يتعرفوا على خدماتك ويتواصلوا معاك.',
     intro: 'موقعك الإلكتروني هو واجهتك الرقمية الأولى. نصمم ونطور مواقع احترافية تجمع بين التصميم الجذاب وسهولة الاستخدام، وتساعد أعمالك على النمو رقميًا.',
@@ -170,7 +171,7 @@ export const services = [
   {
     slug: 'apps',
     ar: 'تطوير التطبيقات والحلول التقنية',
-    en: 'App Development & Technical Solutions',
+    en: 'Apps & Technical Solutions',
     img: 11780441,
     short: 'نطور تطبيقات وأنظمة تقنية تناسب طبيعة عملك واحتياجاته، وتساعدك تطور خدماتك وتدير أعمالك بكفاءة أكبر.',
     intro: 'التكنولوجيا المناسبة تقدر تغير طريقة إدارة أعمالك وتقديم خدماتك. نطور تطبيقات وأنظمة تقنية مخصصة تساعد الشركات على تحسين عملياتها وتقديم خدمات أكثر كفاءة.',
@@ -305,6 +306,7 @@ export const pageImages = {
   contact: 8939095,
   start: 23496667,
   legal: 39190477,
+  blog: 7109316,
 };
 
 // آراء العملاء مربوطة بشعارات الشركاء والأعمال الحقيقية اللي اتنفذت لهم.
